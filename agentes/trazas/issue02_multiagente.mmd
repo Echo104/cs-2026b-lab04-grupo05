@@ -1,0 +1,48 @@
+sequenceDiagram
+    autonumber
+    actor H as Humano
+    participant A0 as Planificador
+    participant A1 as Ejecutor
+    participant A2 as Revisor
+    participant P as Política
+    participant T as Herramientas
+    Note over A0,T: sandbox: copia del repositorio
+    H->>A0: objetivo
+    A0->>H: Plan: 1) Reproducir el error ejecutando tests/test_issue_02…
+    H->>A1: objetivo
+    A1->>T: ejecutar_pruebas(tests/test_issue_02_voto_en…)
+    T-->>A1: FAILED tests/test_issue_02_voto_en_blanco.p…
+    A1->>T: leer_archivo(src/votacion/escrutinio.py)
+    T-->>A1: """Conteo de votos al cierre de la elección…
+    A1->>T: editar_archivo(src/votacion/escrutinio.py)
+    T-->>A1: OK: src/votacion/escrutinio.py modificado
+    A1->>T: ejecutar_pruebas(tests/test_issue_02_voto_en…)
+    T-->>A1: 3 passed in 0.00s
+    A1->>H: Corregí el issue n.º2: contar() ahora informa los votos en …
+    H->>A2: objetivo
+    A2->>T: ver_cambios
+    T-->>A2: --- a/src/votacion/escrutinio.py
+    A2->>T: ejecutar_pruebas(tests/test_issue_02_voto_en…)
+    T-->>A2: 3 passed in 0.00s
+    A2->>T: buscar(BLANCO)
+    T-->>A2: issues/ISSUE-02.md:4: **Observado:** con lo…
+    A2->>P: editar_archivo
+    P--xA2: BLOQUEADO
+    A2->>H: CAMBIOS SOLICITADOS. (1) Menor: la constante BLANCO de src/…
+    Note over A1: Ronda 2 del bucle actor-crítico
+    H->>A1: objetivo
+    A1->>T: leer_archivo(src/votacion/escrutinio.py)
+    T-->>A1: """Conteo de votos al cierre de la elección…
+    A1->>T: editar_archivo(src/votacion/escrutinio.py)
+    T-->>A1: OK: src/votacion/escrutinio.py modificado
+    A1->>T: ejecutar_pruebas(tests/test_issue_02_voto_en…)
+    T-->>A1: 3 passed in 0.00s
+    A1->>H: Ronda 2: eliminé la constante BLANCO sin uso de escrutinio.…
+    H->>A2: objetivo
+    A2->>T: ver_cambios
+    T-->>A2: --- a/src/votacion/escrutinio.py
+    A2->>T: ejecutar_pruebas(tests/test_issue_02_voto_en…)
+    T-->>A2: 3 passed in 0.00s
+    A2->>T: buscar(BLANCO, src)
+    T-->>A2: (sin coincidencias)
+    A2->>H: APROBADO. El issue n.º2 queda resuelto: los blancos se info…

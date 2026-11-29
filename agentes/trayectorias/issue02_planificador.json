@@ -1,0 +1,6 @@
+[
+  {
+    "pensamiento": "El issue es acotado: un solo comportamiento del escrutinio.",
+    "final": "Plan: 1) Reproducir el error ejecutando tests/test_issue_02_voto_en_blanco.py. 2) Leer src/votacion/escrutinio.py y localizar contar(). 3) Contar los votos en blanco aparte (en_blanco) y calcular validos sin incluirlos, según el docstring del módulo. 4) No modificar las pruebas. 5) Verificar con las pruebas del issue y resumir el cambio."
+  }
+]

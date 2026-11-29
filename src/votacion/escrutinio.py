@@ -11,14 +11,15 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
-BLANCO = "BLANCO"
-
 
 def contar(votos: Iterable[str | None]) -> dict:
     por_lista: dict[str, int] = {}
+    en_blanco = 0
     total = 0
     for voto in votos:
-        clave = BLANCO if voto is None else voto
-        por_lista[clave] = por_lista.get(clave, 0) + 1
         total += 1
-    return {"por_lista": por_lista, "validos": sum(por_lista.values()), "total": total}
+        if voto is None:
+            en_blanco += 1
+        else:
+            por_lista[voto] = por_lista.get(voto, 0) + 1
+    return {"por_lista": por_lista, "en_blanco": en_blanco, "validos": total - en_blanco, "total": total}

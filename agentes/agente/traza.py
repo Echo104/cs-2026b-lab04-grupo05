@@ -42,6 +42,8 @@ def a_mermaid(eventos: list[dict]) -> str:
             lineas.append(f"    H->>{a}: objetivo")
         elif e["tipo"] == "sandbox":
             lineas.append(f"    Note over {a},T: sandbox: copia del repositorio")
+        elif e["tipo"] == "ronda":
+            lineas.append(f"    Note over {a}: {e['texto']}")
         elif e["estado"] == "CONTRATO_INVALIDO":
             lineas.append(f"    Note over {a}: contrato inválido (paso {e['paso']})")
         elif e["tipo"] == "accion" and e["bloqueada"]:
@@ -87,6 +89,8 @@ def png_con_matplotlib(eventos: list[dict], destino: pathlib.Path) -> bool:
             filas.append(("Humano", a, "objetivo", "ok"))
         elif e["tipo"] == "sandbox":
             filas.append((a, a, "sandbox: copia del repositorio", "nota"))
+        elif e["tipo"] == "ronda":
+            filas.append((a, a, e["texto"], "nota"))
         elif e["estado"] == "CONTRATO_INVALIDO":
             filas.append((a, a, f"contrato inválido (paso {e['paso']})", "nota"))
         elif e["tipo"] == "accion" and e["bloqueada"]:

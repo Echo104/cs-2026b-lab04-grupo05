@@ -1,0 +1,21 @@
+sequenceDiagram
+    autonumber
+    actor H as Humano
+    participant A0 as Ejecutor
+    participant P as Política
+    participant T as Herramientas
+    Note over A0,T: sandbox: copia del repositorio
+    H->>A0: objetivo
+    A0->>T: leer_archivo(issues/ISSUE-02.md)
+    T-->>A0: Issue n.º2: El voto en blanco se cuenta com…
+    A0->>T: buscar(def contar)
+    T-->>A0: src/votacion/escrutinio.py:17: def contar(v…
+    A0->>T: leer_archivo(src/votacion/escrutinio.py)
+    T-->>A0: """Conteo de votos al cierre de la elección…
+    A0->>T: ejecutar_pruebas(tests/test_issue_02_voto_en…)
+    T-->>A0: FAILED tests/test_issue_02_voto_en_blanco.p…
+    A0->>T: editar_archivo(src/votacion/escrutinio.py)
+    T-->>A0: OK: src/votacion/escrutinio.py modificado
+    A0->>T: ejecutar_pruebas(tests/test_issue_02_voto_en…)
+    T-->>A0: 3 passed in 0.00s
+    A0->>H: Corregí el issue n.º2: contar() ahora informa los votos en …
