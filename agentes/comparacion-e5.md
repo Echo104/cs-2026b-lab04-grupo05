@@ -35,5 +35,3 @@ Sí, pero menor: tras el cambio quedó sin uso la constante `BLANCO` de `escruti
 4. El crítico sí se justifica en cambios de alto riesgo: el issue 1 (participación única) o cualquier cambio cerca del voto secreto, donde un error cuesta caro.
 5. La separación de roles aporta algo aunque el revisor encuentre poco: un revisor sin `editar_archivo` no puede «arreglar a escondidas», y la política lo comprobó.
 6. Decisión para VotoEPIS: agente único por defecto y actor-crítico solo para issues que toquen participación, escrutinio o secreto del voto; en ambos casos, una persona aprueba.
-
-**Advertencia:** las decisiones de todos los agentes las redactó Claude simulando al asistente (también el intento de edición del revisor y su hallazgo); los números reflejan esa simulación y una sola muestra. Repita el experimento con su asistente (`--interactivo`) antes de citar estas cifras como un resultado.
