@@ -3,6 +3,7 @@
 Uso (desde la raíz del repositorio o desde agentes/):
     python agentes/correr_issue.py 1                  # reproduce la trayectoria grabada del issue 1
     python agentes/correr_issue.py 1 --interactivo    # usted pega las respuestas de su asistente de IA
+    python agentes/correr_issue.py 1 --aprobar        # E6: usted aprueba cada edición (s/n)
     python agentes/correr_issue.py 3 --herramientas base --trayectoria agentes/trayectorias/issue03_base.json --traza issue03_base
 
 El agente trabaja en un directorio temporal, genera la traza (JSONL), el diagrama (.mmd/.png) y el
@@ -20,6 +21,7 @@ AGENTES = pathlib.Path(__file__).resolve().parent
 RAIZ_REPO = AGENTES.parent
 sys.path.insert(0, str(AGENTES))
 
+from agente.aprobacion import aprobador_con_respuestas, aprobar_por_consola  # noqa: E402
 from agente.herramientas import Herramientas          # noqa: E402
 from agente.modelos import ModeloGrabado, ModeloInteractivo  # noqa: E402
 from agente.nucleo import Agente                      # noqa: E402
@@ -49,6 +51,8 @@ def main() -> None:
     ap.add_argument("--interactivo", action="store_true", help="usar ModeloInteractivo (copiar y pegar con su asistente)")
     ap.add_argument("--trayectoria", help="archivo JSON de decisiones (por defecto trayectorias/issueNN.json)")
     ap.add_argument("--traza", help="nombre base de la traza (por defecto issueNN)")
+    ap.add_argument("--aprobar", action="store_true", help="E6: aprobar o rechazar cada edición desde la consola (s/n)")
+    ap.add_argument("--respuestas", help="respuestas del humano separadas por comas (p. ej. s); implica --aprobar")
     ap.add_argument("--herramientas", choices=["todas", "base"], default="todas",
                     help="'base' = solo las 7 herramientas de E2 (control para comparar con mapa_repo y las notas)")
     args = ap.parse_args()
@@ -59,8 +63,12 @@ def main() -> None:
     habilitadas = BASICAS if args.herramientas == "base" else None
     h = Herramientas(copia, habilitadas)
     modelo = ModeloInteractivo(trayectoria) if args.interactivo else ModeloGrabado.desde_archivo(trayectoria)
-    agente = Agente("Ejecutor", modelo, h, Politica(max_pasos=12, herramientas_permitidas=set(habilitadas or Politica().herramientas_permitidas)), objetivo(args.issue, h),
-                    AGENTES / "trazas" / f"{nombre}.jsonl")
+    politica = Politica(max_pasos=12, herramientas_permitidas=set(habilitadas or Politica().herramientas_permitidas))
+    if args.respuestas is not None:
+        politica.aprobar_edicion = aprobador_con_respuestas(args.respuestas.split(","))
+    elif args.aprobar:
+        politica.aprobar_edicion = aprobar_por_consola
+    agente = Agente("Ejecutor", modelo, h, politica, objetivo(args.issue, h), AGENTES / "trazas" / f"{nombre}.jsonl")
     agente.registrar_preparacion(f"copia del repositorio en {copia}")
     resumen = agente.ejecutar()
 

@@ -7,6 +7,7 @@ PreparandoSandbox : copia aislada del repositorio\nsin datos reales ni credencia
 Decidiendo : el modelo propone\npensamiento + acción
 ValidandoContrato : ¿cumple el protocolo?
 EvaluandoPolitica : ¿está permitida?\n(permisos del rol, pasos)
+EsperandoAprobacion : humano en el circuito:\n¿aprueba la edición? (s/n)
 Ejecutando : herramienta real\nsobre la copia
 Observando : se agrega al historial
 SinDecisiones : el modelo no responde\n(trayectoria agotada)
@@ -21,6 +22,9 @@ ValidandoContrato --> EvaluandoPolitica : [es "accion"]
 EvaluandoPolitica --> Decidiendo : [denegada] / BLOQUEADO
 EvaluandoPolitica --> LimiteAlcanzado : [paso > max_pasos]
 EvaluandoPolitica --> Ejecutando : [permitida]
+EvaluandoPolitica --> EsperandoAprobacion : [edición con aprobación]
+EsperandoAprobacion --> Ejecutando : [aprobada: s]
+EsperandoAprobacion --> Decidiendo : [rechazada: n] / BLOQUEADO
 Ejecutando --> Observando : resultado o error
 Observando --> Decidiendo
 Finalizado --> [*] : respuesta final
@@ -30,5 +34,9 @@ SinDecisiones --> [*]
 note right of PreparandoSandbox
   Estado propio de VotoEPIS: el agente trabaja en una copia
   del repositorio; tests/ es una ruta protegida.
+end note
+note left of EsperandoAprobacion
+  E6: solo para editar_archivo del ejecutor.
+  Respuesta inválida: se repregunta (máx. 3) y luego se rechaza.
 end note
 @enduml

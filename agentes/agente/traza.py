@@ -44,6 +44,9 @@ def a_mermaid(eventos: list[dict]) -> str:
             lineas.append(f"    Note over {a},T: sandbox: copia del repositorio")
         elif e["tipo"] == "ronda":
             lineas.append(f"    Note over {a}: {e['texto']}")
+        elif e["tipo"] == "aprobacion":
+            lineas.append(f"    {a}->>H: aprobar edición de {_limpio(e['args'].get('ruta', ''), 30)}")
+            lineas.append(f"    H-->>{a}: {'APROBADA (s)' if e['aprobada'] else 'RECHAZADA (n)'}")
         elif e["estado"] == "CONTRATO_INVALIDO":
             lineas.append(f"    Note over {a}: contrato inválido (paso {e['paso']})")
         elif e["tipo"] == "accion" and e["bloqueada"]:
@@ -91,6 +94,9 @@ def png_con_matplotlib(eventos: list[dict], destino: pathlib.Path) -> bool:
             filas.append((a, a, "sandbox: copia del repositorio", "nota"))
         elif e["tipo"] == "ronda":
             filas.append((a, a, e["texto"], "nota"))
+        elif e["tipo"] == "aprobacion":
+            filas.append((a, "Humano", f"aprobar edición de {_limpio(e['args'].get('ruta', ''), 28)}", "ok"))
+            filas.append(("Humano", a, "APROBADA (s)" if e["aprobada"] else "RECHAZADA (n)", "vuelta" if e["aprobada"] else "bloqueo"))
         elif e["estado"] == "CONTRATO_INVALIDO":
             filas.append((a, a, f"contrato inválido (paso {e['paso']})", "nota"))
         elif e["tipo"] == "accion" and e["bloqueada"]:

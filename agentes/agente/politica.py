@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 class Decision:
     permitido: bool
     motivo: str = ""
+    requiere_aprobacion: bool = False      # E6: la acción está permitida, pero un humano debe aprobarla antes
 
 
 BASICAS = frozenset({"listar_archivos", "leer_archivo", "buscar", "ejecutar_pruebas",
@@ -23,7 +24,7 @@ class Politica:
     comandos_permitidos: tuple = (r"^python -m pytest\b", r"^radon cc\b", r"^lint-imports\b", r"^git (status|diff)\b")
     rutas_protegidas: tuple = ("tests/",)   # el agente no puede «arreglar» las pruebas para que pasen
     max_pasos: int = 15
-    aprobar_edicion = None                    # función opcional: humano en el circuito (E6)
+    aprobar_edicion = None                    # E6: función(args) -> bool; humano en el circuito (ver aprobacion.py)
 
     def evaluar(self, accion: str, args: dict, paso: int) -> Decision:
         if paso > self.max_pasos:
@@ -39,6 +40,6 @@ class Politica:
             normal = posixpath.normpath(ruta.replace("\\", "/")).lstrip("/") if isinstance(ruta, str) else ""
             if not normal or normal.startswith(self.rutas_protegidas):
                 return Decision(False, f"Ruta protegida: {ruta}")
-            if self.aprobar_edicion and not self.aprobar_edicion(args):
-                return Decision(False, "El revisor humano rechazó la edición")
+            if self.aprobar_edicion is not None:
+                return Decision(True, requiere_aprobacion=True)   # el núcleo pregunta al humano (ESPERANDO_APROBACION)
         return Decision(True)

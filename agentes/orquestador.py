@@ -7,6 +7,8 @@ es siempre de una persona: el sistema no fusiona nada.
 Uso (desde la raíz del repositorio o desde agentes/):
     python agentes/orquestador.py 2                  # reproduce las trayectorias grabadas del issue 2
     python agentes/orquestador.py 2 --interactivo    # usted pega las respuestas de su asistente, agente por agente
+    python agentes/orquestador.py 2 --aprobar        # E6: usted aprueba o rechaza cada edición del ejecutor (s/n)
+    python agentes/orquestador.py 2 --aprobar --respuestas quizás,s,s --etiqueta hitl   # respuestas escritas de antemano
 """
 from __future__ import annotations
 
@@ -18,6 +20,7 @@ AGENTES = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(AGENTES))
 
 from agente import traza as tz                                   # noqa: E402
+from agente.aprobacion import aprobador_con_respuestas, aprobar_por_consola  # noqa: E402
 from agente.herramientas import Herramientas                     # noqa: E402
 from agente.modelos import ModeloGrabado, ModeloInteractivo      # noqa: E402
 from agente.nucleo import Agente                                 # noqa: E402
@@ -39,16 +42,18 @@ def nombre_agente(issue: int, rol: str, ronda: int = 1) -> str:
 
 
 def orquestar(issue: int, h: Herramientas, crear_modelo, trazas: pathlib.Path, max_rondas: int = MAX_RONDAS,
-              preparacion: str = "") -> dict:
-    """``crear_modelo(nombre)`` devuelve el Modelo de cada agente. Devuelve eventos, veredicto y rondas."""
+              preparacion: str = "", aprobar_edicion=None, etiqueta: str = "") -> dict:
+    """``crear_modelo(nombre)`` devuelve el Modelo de cada agente. ``aprobar_edicion(args) -> bool`` activa el
+    humano en el circuito para las ediciones del ejecutor. Devuelve eventos, veredicto y rondas."""
     ejecutor_politica = Politica(max_pasos=12)
+    ejecutor_politica.aprobar_edicion = aprobar_edicion
     revisor_politica = Politica(herramientas_permitidas=set(HERRAMIENTAS_REVISOR), max_pasos=8)
     texto_issue = h.leer_archivo(f"issues/ISSUE-{issue:02d}.md")
     agentes: list[Agente] = []
 
     def agente(rol, ronda, politica, objetivo):
         nombre = nombre_agente(issue, rol, ronda)
-        a = Agente(rol.capitalize(), crear_modelo(nombre), h, politica, objetivo, trazas / f"{nombre}.jsonl")
+        a = Agente(rol.capitalize(), crear_modelo(nombre), h, politica, objetivo, trazas / f"{nombre}{'-' + etiqueta if etiqueta else ''}.jsonl")
         agentes.append(a)
         return a
 
@@ -90,7 +95,16 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("issue", type=int)
     ap.add_argument("--interactivo", action="store_true", help="usar ModeloInteractivo para cada agente")
+    ap.add_argument("--aprobar", action="store_true", help="E6: aprobar o rechazar cada edición del ejecutor desde la consola")
+    ap.add_argument("--respuestas", help="respuestas del humano separadas por comas (p. ej. quizás,s,s); implica --aprobar")
+    ap.add_argument("--etiqueta", default="", help="sufijo para los nombres de las trazas (p. ej. hitl)")
     args = ap.parse_args()
+
+    aprobador = None
+    if args.respuestas is not None:
+        aprobador = aprobador_con_respuestas(args.respuestas.split(","))
+    elif args.aprobar:
+        aprobador = aprobar_por_consola
 
     trazas, trayectorias = AGENTES / "trazas", AGENTES / "trayectorias"
     copia = preparar_copia()
@@ -100,16 +114,18 @@ def main() -> None:
         archivo = trayectorias / f"{nombre}.json"
         return ModeloInteractivo(archivo) if args.interactivo else ModeloGrabado.desde_archivo(archivo)
 
-    r = orquestar(args.issue, h, crear_modelo, trazas, preparacion=f"copia del repositorio en {copia}")
+    r = orquestar(args.issue, h, crear_modelo, trazas, preparacion=f"copia del repositorio en {copia}",
+                 aprobar_edicion=aprobador, etiqueta=args.etiqueta)
     for a in r["agentes"]:
         print(f"--- {a.nombre}: {a.eventos[-1].get('texto', '(sin respuesta final)')[:300]}")
     base = f"issue{args.issue:02d}"
-    (trazas / f"{base}-cambio.diff").write_text(h.ver_cambios(), encoding="utf-8")
-    mmd = trazas / f"{base}_multiagente.mmd"
+    sufijo = f"-{args.etiqueta}" if args.etiqueta else ""
+    (trazas / f"{base}-cambio{sufijo}.diff").write_text(h.ver_cambios(), encoding="utf-8")
+    mmd = trazas / f"{base}_multiagente{sufijo}.mmd"
     mmd.write_text(tz.a_mermaid(r["eventos"]), encoding="utf-8")
     tz.renderizar_png(mmd, r["eventos"])
     print(f"\nRondas actor-crítico: {r['rondas']} de {MAX_RONDAS}. Decisión final: HUMANO (aprobar o rechazar el cambio).")
-    print(f"Traza combinada: agentes/trazas/{base}_multiagente.png; cambio propuesto: agentes/trazas/{base}-cambio.diff")
+    print(f"Traza combinada: agentes/trazas/{base}_multiagente{sufijo}.png; cambio propuesto: agentes/trazas/{base}-cambio{sufijo}.diff")
 
 
 if __name__ == "__main__":

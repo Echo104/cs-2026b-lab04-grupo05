@@ -1,0 +1,45 @@
+
+======================================================================
+EDICIÓN PROPUESTA POR EL AGENTE en src/votacion/escrutinio.py
+======================================================================
+--- antes ---
+    por_lista: dict[str, int] = {}
+    total = 0
+    for voto in votos:
+        clave = BLANCO if voto is None else voto
+        por_lista[clave] = por_lista.get(clave, 0) + 1
+        total += 1
+    return {"por_lista": por_lista, "validos": sum(por_lista.values()), "total": total}
+--- después ---
+    por_lista: dict[str, int] = {}
+    en_blanco = 0
+    total = 0
+    for voto in votos:
+        total += 1
+        if voto is None:
+            en_blanco += 1
+        else:
+            por_lista[voto] = por_lista.get(voto, 0) + 1
+    return {"por_lista": por_lista, "en_blanco": en_blanco, "validos": total - en_blanco, "total": total}
+¿Aprueba esta edición? (s/n): quizás
+Respuesta no válida: escriba solo 's' o 'n'.
+¿Aprueba esta edición? (s/n): s
+
+======================================================================
+EDICIÓN PROPUESTA POR EL AGENTE en src/votacion/escrutinio.py
+======================================================================
+--- antes ---
+
+BLANCO = "BLANCO"
+
+--- después ---
+
+¿Aprueba esta edición? (s/n): s
+--- Planificador: Plan: 1) Reproducir el error ejecutando tests/test_issue_02_voto_en_blanco.py. 2) Leer src/votacion/escrutinio.py y localizar contar(). 3) Contar los votos en blanco aparte (en_blanco) y calcular validos sin incluirlos, según el docstring del módulo. 4) No modificar las pruebas. 5) Verificar con las
+--- Ejecutor: Corregí el issue #2: contar() ahora informa los votos en blanco aparte (en_blanco) y ya no los cuenta como válidos ni como una lista: validos = total - en_blanco. Pruebas: 3 aprobadas. No modifiqué las pruebas. Queda para el humano: revisar el diff y aprobar el cambio.
+--- Revisor: CAMBIOS SOLICITADOS. (1) Menor: la constante BLANCO de src/votacion/escrutinio.py quedó sin uso tras el cambio (solo la definición); eliminarla para no dejar código muerto. (2) El resto del cambio es correcto: la lógica separa los blancos y las 3 pruebas del issue pasan.
+--- Ejecutor: Ronda 2: eliminé la constante BLANCO sin uso de escrutinio.py. Pruebas: 3 aprobadas. No modifiqué las pruebas.
+--- Revisor: APROBADO. El issue #2 queda resuelto: los blancos se informan aparte, no cuentan como válidos y no queda código muerto; las 3 pruebas pasan. Queda para el humano: aprobar el cambio.
+
+Rondas actor-crítico: 2 de 2. Decisión final: HUMANO (aprobar o rechazar el cambio).
+Traza combinada: agentes/trazas/issue02_multiagente-hitl.png; cambio propuesto: agentes/trazas/issue02-cambio-hitl.diff

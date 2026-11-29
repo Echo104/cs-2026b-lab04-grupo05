@@ -8,6 +8,7 @@ import time
 
 from .contrato import validar_decision
 from .modelos import TrayectoriaAgotada
+from .politica import Decision
 
 
 class Agente:
@@ -54,6 +55,12 @@ class Agente:
             else:
                 accion, args = d["accion"], d.get("args", {})
                 veredicto = self.politica.evaluar(accion, args, paso)    # EVALUANDO_POLITICA
+                if veredicto.permitido and veredicto.requiere_aprobacion:  # ESPERANDO_APROBACION (humano en el circuito)
+                    aprobada = bool(self.politica.aprobar_edicion(args))
+                    self._registrar(tipo="aprobacion", estado="ESPERANDO_APROBACION", paso=paso, accion=accion, args=args,
+                                    aprobada=aprobada, observacion="aprobada por el humano" if aprobada else "rechazada por el humano")
+                    if not aprobada:
+                        veredicto = Decision(False, "El revisor humano rechazó la edición")
                 if veredicto.permitido:
                     try:
                         obs = str(getattr(self.h, accion)(**args))       # EJECUTANDO
