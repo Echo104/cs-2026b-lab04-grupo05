@@ -1,0 +1,3 @@
+# Dependencias del Lab 11 (servidor MCP). Instalar con: pip install -r agentes/mcp/requirements.txt
+mcp>=2,<3
+pytest>=7.0
