@@ -39,6 +39,7 @@ El comando abre la interfaz en el navegador (la dirección aparece en la termina
 
 **Qué debe observarse:** resultado con `isError: true` (error de negocio, no de protocolo). El mensaje dice que la elección `EL-2026-B` está `ABIERTA`, que aún no se publican conteos para proteger el secreto del voto y sugiere una elección cerrada (`EL-2026-A`).
 **Comentario (complete):** Se muestra el mensaje correctamente: La elección EL-2026-B está ABIERTA: aún no se publican conteos para proteger el secreto del voto. Consulte una elección cerrada (con conteo disponible: EL-2026-A).
+
 ---
 
 ## Verificaciones adicionales (Paso 5 de la guía)
