@@ -1,0 +1,43 @@
+[
+  {
+    "pensamiento": "Antes de actuar reviso el reglamento para saber cómo se tratan los votos en blanco.",
+    "accion": "leer_recurso",
+    "args": {
+      "uri": "votoepis://reglamento"
+    }
+  },
+  {
+    "pensamiento": "La elección más reciente por fecha es EL-2026-B (2.º turno); pido sus resultados.",
+    "accion": "resultados_parciales",
+    "args": {
+      "eleccion_id": "EL-2026-B"
+    }
+  },
+  {
+    "pensamiento": "El error dice que EL-2026-B no publica conteos todavía. Confirmo su estado antes de cambiar de elección.",
+    "accion": "estado_eleccion",
+    "args": {
+      "eleccion_id": "EL-2026-B"
+    }
+  },
+  {
+    "pensamiento": "EL-2026-B sigue abierta, así que no tiene resultados que revisar. La más reciente que ya cerró es EL-2026-A; pido su conteo.",
+    "accion": "resultados_parciales",
+    "args": {
+      "eleccion_id": "EL-2026-A"
+    }
+  },
+  {
+    "pensamiento": "Hay 10 votos en blanco de 100 (10 %), por encima del 8 %; el reglamento los informa aparte y la consulta pide registrar una observación con las cifras. Necesito la herramienta de escritura, que requiere aprobación humana.",
+    "accion": "registrar_observacion",
+    "args": {
+      "eleccion_id": "EL-2026-A",
+      "titulo": "Votos en blanco por encima del 8 % en EL-2026-A",
+      "descripcion": "Observado: 10 votos en blanco de 100 (10 %). Esperado: revisión del comité cuando los blancos superan el 8 % del total. Evidencia: resultados_parciales(EL-2026-A) = Lista 1 - Avanzar: 52; Lista 2 - Unidos: 38; en blanco: 10; válidos: 90; total: 100."
+    }
+  },
+  {
+    "pensamiento": "Consulta resuelta.",
+    "final": "Revisé EL-2026-A (1.er turno), la más reciente que ya cerró: 52 votos para la Lista 1, 38 para la Lista 2, 10 en blanco (10 % del total de 100) y 90 válidos. Como los blancos superan el 8 %, registré una observación del comité tras la aprobación humana. EL-2026-B (2.º turno) sigue abierta y aún no publica conteos."
+  }
+]

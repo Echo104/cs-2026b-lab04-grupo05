@@ -1,0 +1,21 @@
+sequenceDiagram
+    autonumber
+    actor H as Humano
+    participant A0 as Analista
+    participant P as Política
+    participant T as Herramientas
+    Note over A0,T: sandbox: copia del repositorio
+    H->>A0: objetivo
+    A0->>T: leer_recurso(votoepis://reglamento)
+    T-->>A0: Reglamento electoral de VotoEPIS (documento…
+    A0->>T: resultados_parciales(EL-2026-B)
+    T-->>A0: ERROR: Error executing tool resultados_parc…
+    A0->>T: estado_eleccion(EL-2026-B)
+    T-->>A0: {"id": "EL-2026-B", "nombre": "Delegados de…
+    A0->>T: resultados_parciales(EL-2026-A)
+    T-->>A0: {"eleccion_id": "EL-2026-A", "estado": "CER…
+    A0->>H: aprobar registrar_observacion (Votos en blanco por encima de…)
+    H-->>A0: APROBADA (s)
+    A0->>T: registrar_observacion(EL-2026-A, Votos en blanco por encima …, Observado: 10 votos en blan…)
+    T-->>A0: observaciones/OBS-02.md
+    A0->>H: Revisé EL-2026-A (1.er turno), la más reciente que ya cerró…

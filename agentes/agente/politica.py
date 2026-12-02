@@ -24,7 +24,9 @@ class Politica:
     comandos_permitidos: tuple = (r"^python -m pytest\b", r"^radon cc\b", r"^lint-imports\b", r"^git (status|diff)\b")
     rutas_protegidas: tuple = ("tests/",)   # el agente no puede «arreglar» las pruebas para que pasen
     max_pasos: int = 15
+    requieren_aprobacion: set = field(default_factory=set)   # Lab 11: herramientas que exigen aprobación humana (p. ej. las de escritura vía MCP)
     aprobar_edicion = None                    # E6: función(args) -> bool; humano en el circuito (ver aprobacion.py)
+    aprobar_accion = None                     # Lab 11: función(accion, args) -> bool para cualquier herramienta de requieren_aprobacion
 
     def evaluar(self, accion: str, args: dict, paso: int) -> Decision:
         if paso > self.max_pasos:
@@ -42,4 +44,6 @@ class Politica:
                 return Decision(False, f"Ruta protegida: {ruta}")
             if self.aprobar_edicion is not None:
                 return Decision(True, requiere_aprobacion=True)   # el núcleo pregunta al humano (ESPERANDO_APROBACION)
+        if accion in self.requieren_aprobacion and self.aprobar_accion is not None:
+            return Decision(True, requiere_aprobacion=True)       # Lab 11: p. ej. registrar_observacion
         return Decision(True)
