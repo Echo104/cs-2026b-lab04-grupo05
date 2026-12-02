@@ -1,7 +1,5 @@
 # Evidencias de MCP Inspector — servidor `votoepis`
 
-> **Estado: PENDIENTE de las 3 capturas.** MCP Inspector es una herramienta visual (necesita Node.js 18+ y un navegador), por lo que las capturas las toma una persona del grupo. Guárdelas en `capturas/` con los nombres indicados y complete cada «Comentario» con lo que vea. Este archivo ya trae qué hacer, qué debe observarse y qué comprobar en cada una.
-
 ## Cómo abrir el servidor en el Inspector
 Desde la raíz del repositorio:
 ```bash
