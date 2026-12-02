@@ -1,7 +1,5 @@
 # Evidencias de MCP Inspector — servidor `votoepis`
 
-> **Estado: PENDIENTE de las 3 capturas.** MCP Inspector es una herramienta visual (necesita Node.js 18+ y un navegador), por lo que las capturas las toma una persona del grupo. Guárdelas en `capturas/` con los nombres indicados y complete cada «Comentario» con lo que vea. Este archivo ya trae qué hacer, qué debe observarse y qué comprobar en cada una.
-
 ## Cómo abrir el servidor en el Inspector
 Desde la raíz del repositorio:
 ```bash
@@ -41,6 +39,7 @@ El comando abre la interfaz en el navegador (la dirección aparece en la termina
 
 **Qué debe observarse:** resultado con `isError: true` (error de negocio, no de protocolo). El mensaje dice que la elección `EL-2026-B` está `ABIERTA`, que aún no se publican conteos para proteger el secreto del voto y sugiere una elección cerrada (`EL-2026-A`).
 **Comentario (complete):** Se muestra el mensaje correctamente: La elección EL-2026-B está ABIERTA: aún no se publican conteos para proteger el secreto del voto. Consulte una elección cerrada (con conteo disponible: EL-2026-A).
+
 ---
 
 ## Verificaciones adicionales (Paso 5 de la guía)
